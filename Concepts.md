@@ -15,7 +15,14 @@ baryovm vm ping oracle
 BaryoVM never reads the key. It hands the path to the SSH client, the same way your own `ssh` does.
 
 `vm bootstrap` installs Docker if it is absent. `vm harden` applies an SSH hardening policy.
-`vm threats` reports what has been attacking the machine.
+`vm threats` reports what has been attacking the machine. `vm exec <name> -- <command>` runs a
+one-off command on it over the same key; there is no `--sudo` flag, so put `sudo -n` in the command.
+
+The first connection records the VM's SSH host key in `~/.baryovm/known_hosts`, and every later
+connection must match it. A changed key stops the command, because a rebuilt VM and someone else
+answering on that address look the same from here. `vm forget-key <name>` drops one recorded key
+after a rebuild. In CI, set `BARYOVM_STRICT_HOST_KEYS=1` (or pass `--strict-host-keys`) so an
+unknown host is refused instead of learned, and pin the key before the job runs.
 
 ## Stack
 

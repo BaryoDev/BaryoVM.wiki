@@ -30,6 +30,27 @@ one program is refused. Grant the shell, or drop `--sudo` and put the elevation 
 All sudo here is `sudo -n`, deliberately: without it, a host that wants a password hangs the session
 until it times out instead of failing.
 
+## "host key for ... changed"
+
+The VM offered a different SSH host key from the one recorded on the first connection. The error
+prints both fingerprints. A rebuilt VM is the usual reason, and so is someone else answering on that
+address, and BaryoVM cannot tell them apart. If you rebuilt it, check the new fingerprint on the
+machine, then:
+
+```sh
+baryovm vm forget-key demo
+```
+
+The next connection learns the new key. There is no flag that turns the check off.
+
+## "no recorded host key ..., and strict host key checking is on"
+
+Strict mode (`BARYOVM_STRICT_HOST_KEYS=1` or `--strict-host-keys`) refuses a host it has no key
+for, which is what a CI job wants. The error prints the offered fingerprint and the `ssh-keyscan`
+line that records it in `~/.baryovm/known_hosts`. Check the fingerprint against the machine, record
+it, and run again. Better, commit the expected `known_hosts` or keep it in a secret, so the pin is
+reviewed rather than fetched on every run.
+
 ## `stack release` fails at rsync
 
 Check `baryovm doctor`. `rsync` and `ssh` must be on your **local** PATH; the built-in Go SSH client
@@ -58,18 +79,21 @@ If the stack genuinely has no database, record that once rather than working aro
 baryovm stack set-update app --no-database
 ```
 
-## A second release fails with a container name conflict
+## A release fails with a container name conflict
 
-Known, tracked as [#57](https://github.com/BaryoDev/BaryoVM/issues/57) and
-[#1](https://github.com/BaryoDev/BaryoVM/issues/1). A container left renamed by an earlier run, or a
-hand-started container holding the name, makes `compose up` fail after the sync and build have
-already happened. Remove the stale container on the VM and release again.
+Two causes, both handled since 0.4.0. A container an earlier recreate left renamed (`<id>_<name>`)
+is removed and the up is tried once more ([#57](https://github.com/BaryoDev/BaryoVM/issues/57)). A
+name held by a container started by hand with `docker run` is caught before any work, and the error
+names the container and the `docker rm -f` that frees it; nothing is removed for you
+([#1](https://github.com/BaryoDev/BaryoVM/issues/1)). On 0.3.0 or older, upgrade, or remove the
+container on the VM and release again.
 
 ## A setting I passed to `stack add` disappeared
 
-`stack add` is an upsert that replaces the whole record, so re-adding a stack without a flag clears
-it. Tracked as [#63](https://github.com/BaryoDev/BaryoVM/issues/63). Until it is fixed, pass every
-flag you want to keep, and use `stack set-update` for update policy rather than re-adding.
+Before 0.4.0, re-adding a stack replaced the whole record, so any flag not passed again was cleared,
+including the update policy. Since 0.4.0 re-adding changes only the fields its flags name
+([#63](https://github.com/BaryoDev/BaryoVM/issues/63)). Upgrade, then set the policy again with
+`stack set-update`.
 
 ## Parsing the JSON fails with "Extra data"
 

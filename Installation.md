@@ -23,7 +23,7 @@ the route for now.
 Every release carries linux and darwin builds for amd64 and arm64, plus `checksums.txt`.
 
 ```sh
-VERSION=0.3.0; OS=$(uname -s | tr A-Z a-z); ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')
+VERSION=0.4.0; OS=$(uname -s | tr A-Z a-z); ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')
 curl -fsSLO https://github.com/BaryoDev/BaryoVM/releases/download/v$VERSION/baryovm_${VERSION}_${OS}_${ARCH}.tar.gz
 curl -fsSLO https://github.com/BaryoDev/BaryoVM/releases/download/v$VERSION/checksums.txt
 shasum -a 256 -c checksums.txt --ignore-missing
@@ -69,3 +69,6 @@ by SSH key. That is all. Nothing is installed on the VM by BaryoVM itself.
 
 `~/.baryovm/fleet.json`, owner-only (`0600`). Override the directory with `BARYOVM_HOME`. It holds
 hostnames, usernames and **SSH key paths, never key material and never application secrets**.
+
+The same directory holds `known_hosts`, also `0600`: the SSH host key of every machine BaryoVM has
+connected to. Your own `~/.ssh/known_hosts` is read as a second source and never written.

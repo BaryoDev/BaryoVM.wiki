@@ -29,6 +29,8 @@ parses the output.
   - [`baryovm vm`](#baryovm-vm)
     - [`baryovm vm add`](#baryovm-vm-add)
     - [`baryovm vm bootstrap`](#baryovm-vm-bootstrap)
+    - [`baryovm vm exec`](#baryovm-vm-exec)
+    - [`baryovm vm forget-key`](#baryovm-vm-forget-key)
     - [`baryovm vm harden`](#baryovm-vm-harden)
     - [`baryovm vm list`](#baryovm-vm-list)
     - [`baryovm vm ping`](#baryovm-vm-ping)
@@ -59,8 +61,9 @@ Available Commands:
   vm          Manage the VMs in your fleet
 
 Flags:
-  -h, --help            help for baryovm
-  -o, --output string   output format: human | json (default "human")
+  -h, --help               help for baryovm
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 
 Use "baryovm [command] --help" for more information about a command.
 ```
@@ -87,7 +90,8 @@ Flags:
       --vm string             target VM name (required)
 
 Global Flags:
-  -o, --output string   output format: human | json (default "human")
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 ```
 
 ## baryovm doctor
@@ -105,7 +109,8 @@ Flags:
   -h, --help   help for doctor
 
 Global Flags:
-  -o, --output string   output format: human | json (default "human")
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 ```
 
 ## baryovm stack
@@ -135,7 +140,8 @@ Flags:
   -h, --help   help for stack
 
 Global Flags:
-  -o, --output string   output format: human | json (default "human")
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 
 Use "baryovm stack [command] --help" for more information about a command.
 ```
@@ -163,7 +169,8 @@ Flags:
       --vm string                    VM the stack runs on (required)
 
 Global Flags:
-  -o, --output string   output format: human | json (default "human")
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 ```
 
 ## baryovm stack backup
@@ -178,7 +185,8 @@ Flags:
   -h, --help   help for backup
 
 Global Flags:
-  -o, --output string   output format: human | json (default "human")
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 ```
 
 ## baryovm stack backups
@@ -193,7 +201,8 @@ Flags:
   -h, --help   help for backups
 
 Global Flags:
-  -o, --output string   output format: human | json (default "human")
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 ```
 
 ## baryovm stack deploy
@@ -216,7 +225,8 @@ Flags:
       --service strings   limit to these services (comma-separated)
 
 Global Flags:
-  -o, --output string   output format: human | json (default "human")
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 ```
 
 ## baryovm stack list
@@ -231,7 +241,8 @@ Flags:
   -h, --help   help for list
 
 Global Flags:
-  -o, --output string   output format: human | json (default "human")
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 ```
 
 ## baryovm stack logs
@@ -248,7 +259,8 @@ Flags:
       --tail int          lines per service (default 100)
 
 Global Flags:
-  -o, --output string   output format: human | json (default "human")
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 ```
 
 ## baryovm stack ps
@@ -263,7 +275,8 @@ Flags:
   -h, --help   help for ps
 
 Global Flags:
-  -o, --output string   output format: human | json (default "human")
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 ```
 
 ## baryovm stack pull
@@ -279,7 +292,8 @@ Flags:
       --service strings   limit to these services (comma-separated)
 
 Global Flags:
-  -o, --output string   output format: human | json (default "human")
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 ```
 
 ## baryovm stack release
@@ -301,7 +315,8 @@ Flags:
       --no-build        skip building images (just sync + compose up)
 
 Global Flags:
-  -o, --output string   output format: human | json (default "human")
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 ```
 
 ## baryovm stack remove
@@ -316,7 +331,8 @@ Flags:
   -h, --help   help for remove
 
 Global Flags:
-  -o, --output string   output format: human | json (default "human")
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 ```
 
 ## baryovm stack restore
@@ -337,7 +353,8 @@ Flags:
       --yes           confirm the destructive restore
 
 Global Flags:
-  -o, --output string   output format: human | json (default "human")
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 ```
 
 ## baryovm stack set-update
@@ -361,7 +378,8 @@ Flags:
       --service strings     limit updates to these services
 
 Global Flags:
-  -o, --output string   output format: human | json (default "human")
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 ```
 
 ## baryovm stack update
@@ -398,7 +416,8 @@ Flags:
       --service strings         limit to these services (defaults to the stack's updateServices)
 
 Global Flags:
-  -o, --output string   output format: human | json (default "human")
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 ```
 
 ## baryovm up
@@ -428,7 +447,8 @@ Flags:
       --size string           instance size / bundle (default: provider's smallest)
 
 Global Flags:
-  -o, --output string   output format: human | json (default "human")
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 ```
 
 ## baryovm version
@@ -443,7 +463,8 @@ Flags:
   -h, --help   help for version
 
 Global Flags:
-  -o, --output string   output format: human | json (default "human")
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 ```
 
 ## baryovm vm
@@ -457,6 +478,8 @@ Usage:
 Available Commands:
   add         Register an existing VM by host + SSH key
   bootstrap   Install Docker on a VM (idempotent)
+  exec        Run a command on a registered VM over SSH
+  forget-key  Forget a VM's recorded SSH host key, so the next connection learns it again
   harden      Apply the SSH hardening policy to a VM
   list        List registered VMs
   ping        SSH in and report host + Docker status
@@ -468,7 +491,8 @@ Flags:
   -h, --help   help for vm
 
 Global Flags:
-  -o, --output string   output format: human | json (default "human")
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 
 Use "baryovm vm [command] --help" for more information about a command.
 ```
@@ -489,7 +513,8 @@ Flags:
       --user string   SSH user (default "ubuntu")
 
 Global Flags:
-  -o, --output string   output format: human | json (default "human")
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 ```
 
 ## baryovm vm bootstrap
@@ -504,7 +529,51 @@ Flags:
   -h, --help   help for bootstrap
 
 Global Flags:
-  -o, --output string   output format: human | json (default "human")
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
+```
+
+## baryovm vm exec
+
+```
+Run an arbitrary command on one registered VM using the same SSH key already
+in fleet.json. This is the same authority as opening an interactive SSH
+session; the CLI only shortens the path.
+
+There is no --sudo flag: put sudo in the remote command yourself (prefer
+sudo -n so -o json does not hang on a password prompt).
+
+A non-zero remote exit becomes a non-zero CLI exit. Under -o json the envelope
+keeps stdout, stderr and exitCode as separate fields.
+
+The remote command must follow -- so flags like -h belong to the remote
+process rather than this CLI (e.g. baryovm vm exec web1 -- df -h).
+
+Usage:
+  baryovm vm exec <name> -- <command>... [flags]
+
+Flags:
+  -h, --help   help for exec
+
+Global Flags:
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
+```
+
+## baryovm vm forget-key
+
+```
+Forget a VM's recorded SSH host key, so the next connection learns it again
+
+Usage:
+  baryovm vm forget-key <name-or-host> [flags]
+
+Flags:
+  -h, --help   help for forget-key
+
+Global Flags:
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 ```
 
 ## baryovm vm harden
@@ -528,7 +597,8 @@ Flags:
       --ignore strings   extra CIDRs fail2ban must never ban (loopback is always exempt)
 
 Global Flags:
-  -o, --output string   output format: human | json (default "human")
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 ```
 
 ## baryovm vm list
@@ -543,7 +613,8 @@ Flags:
   -h, --help   help for list
 
 Global Flags:
-  -o, --output string   output format: human | json (default "human")
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 ```
 
 ## baryovm vm ping
@@ -558,7 +629,8 @@ Flags:
   -h, --help   help for ping
 
 Global Flags:
-  -o, --output string   output format: human | json (default "human")
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 ```
 
 ## baryovm vm provision
@@ -578,7 +650,8 @@ Flags:
       --size string       instance size / bundle (default: provider's smallest)
 
 Global Flags:
-  -o, --output string   output format: human | json (default "human")
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 ```
 
 ## baryovm vm remove
@@ -593,7 +666,8 @@ Flags:
   -h, --help   help for remove
 
 Global Flags:
-  -o, --output string   output format: human | json (default "human")
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 ```
 
 ## baryovm vm threats
@@ -613,5 +687,6 @@ Flags:
       --since string   systemd time expression, e.g. "7 days ago" or 2026-09-01 (default "24 hours ago")
 
 Global Flags:
-  -o, --output string   output format: human | json (default "human")
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
 ```

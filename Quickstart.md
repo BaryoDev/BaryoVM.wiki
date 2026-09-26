@@ -24,7 +24,9 @@ baryovm vm add demo --host 203.0.113.10 --user ubuntu --key ~/.ssh/id_ed25519
 baryovm vm ping demo
 ```
 
-`ping` proves the key works and reports whether Docker is there.
+`ping` proves the key works and reports whether Docker is there. The first connection also records
+the VM's SSH host key and prints its fingerprint when the command finishes. Every later connection
+must offer the same key, or the command stops. See [Troubleshooting](Troubleshooting) if it does.
 
 ```sh
 baryovm vm bootstrap demo     # installs Docker if it is missing
@@ -98,7 +100,8 @@ baryovm stack backup hello
 baryovm stack backups hello
 ```
 
-Note that re-running `stack add` replaces the record, so pass the flags you want to keep.
+Re-running `stack add` on an existing stack changes only the fields its flags name, so the
+update policy and anything else you set earlier are kept.
 
 **Releases from source**, when you are building images rather than pulling them. Write a
 `baryovm.release.json` and register it with `--release-file`, then `baryovm stack release hello`

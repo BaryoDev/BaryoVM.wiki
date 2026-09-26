@@ -64,6 +64,14 @@ carries a state, so a machine can tell them apart:
 `backups` for the same reason: an empty listing is a real answer and must not look like a failed
 one.
 
+`vm exec` keeps the remote result apart rather than folding it into `message`:
+
+```json
+{ "command": "df -h /", "stdout": "...", "stderr": "", "exitCode": 0 }
+```
+
+A non-zero `exitCode` sets `ok: false` and makes the CLI exit with that code.
+
 ## Exit codes
 
 Zero on success, non-zero on failure. A failed command sets `ok: false` and `error`, and returns a
@@ -82,7 +90,7 @@ nothing. Most other commands cannot yet be previewed, which is
   above.
 - `vm harden --dry-run` and `stack update --dry-run` are safe to run for information.
 - These mutate real infrastructure: `stack release`, `stack deploy`, `stack update`,
-  `stack restore`, `vm bootstrap`, `vm harden`, `vm provision`, `deploy`, `up`. Confirm with a
+  `stack restore`, `vm bootstrap`, `vm harden`, `vm provision`, `vm exec`, `deploy`, `up`. Confirm with a
   person before running them against a host you were not explicitly pointed at.
 - `stack restore` refuses without `--yes`, which is deliberate. Do not add `--yes` to make an error
   go away; it overwrites a live database.
