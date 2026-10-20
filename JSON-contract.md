@@ -36,9 +36,9 @@ the root command. A single `json.Unmarshal` of stdout fails with "Extra data" on
 that is fixed, read the first document, or split on the top-level object boundary.
 
 ```
-$ baryovm doctor -o json          # on a machine missing rsync
-{ "ok": false, "action": "doctor", "data": [ ... ], "error": "missing: rsync" }
-{ "ok": false, "action": "baryovm", "error": "missing: rsync" }
+$ baryovm doctor -o json          # on a machine missing ssh
+{ "ok": false, "action": "doctor", "data": [ ... ], "error": "missing: ssh" }
+{ "ok": false, "action": "baryovm", "error": "missing: ssh" }
 ```
 
 This is tracked as [#10](https://github.com/BaryoDev/BaryoVM/issues/10), along with the wider work
@@ -70,7 +70,20 @@ one.
 { "command": "df -h /", "stdout": "...", "stderr": "", "exitCode": 0 }
 ```
 
-A non-zero `exitCode` sets `ok: false` and makes the CLI exit with that code.
+A non-zero `exitCode` sets `ok: false` and makes the CLI exit with that code. On a Windows VM the
+command runs as PowerShell, and the same three fields come back.
+
+`stack release` reports which sync transport ran in `data.transport`, `rsync` or `tar`. `doctor`
+has a `release transport` entry in its `data` list that says which one a release will use. A machine
+without rsync is no longer a `doctor` failure.
+
+`scan` puts its report in `data`: `target`, `findings` (each with `name`, `severity`, `count` and,
+when ZAP gives them, `confidence`, `cwe`, `solution` and `urls`) and `counts`, a map from severity
+word to number. `ok` is false when a finding is at or above `--fail-on`, and `error` says so. See
+[Scanning](Scanning).
+
+`fleet.json` records `os` (`linux` or `windows`) and, for Windows, `shell` (`cmd` or `powershell`)
+on each VM. An entry without `os` reads as Linux.
 
 ## Exit codes
 
@@ -90,7 +103,7 @@ nothing. Most other commands cannot yet be previewed, which is
   above.
 - `vm harden --dry-run` and `stack update --dry-run` are safe to run for information.
 - These mutate real infrastructure: `stack release`, `stack deploy`, `stack update`,
-  `stack restore`, `vm bootstrap`, `vm harden`, `vm provision`, `vm exec`, `deploy`, `up`. Confirm with a
+  `stack restore`, `vm bootstrap`, `vm harden`, `vm provision`, `vm exec`, `vm runner`, `deploy`, `up`. Confirm with a
   person before running them against a host you were not explicitly pointed at.
 - `stack restore` refuses without `--yes`, which is deliberate. Do not add `--yes` to make an error
   go away; it overwrites a live database.

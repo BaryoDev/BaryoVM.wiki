@@ -10,6 +10,7 @@ parses the output.
 - [`baryovm`](#baryovm)
   - [`baryovm deploy`](#baryovm-deploy)
   - [`baryovm doctor`](#baryovm-doctor)
+  - [`baryovm scan`](#baryovm-scan)
   - [`baryovm stack`](#baryovm-stack)
     - [`baryovm stack add`](#baryovm-stack-add)
     - [`baryovm stack backup`](#baryovm-stack-backup)
@@ -36,6 +37,8 @@ parses the output.
     - [`baryovm vm ping`](#baryovm-vm-ping)
     - [`baryovm vm provision`](#baryovm-vm-provision)
     - [`baryovm vm remove`](#baryovm-vm-remove)
+    - [`baryovm vm runner`](#baryovm-vm-runner)
+      - [`baryovm vm runner remove`](#baryovm-vm-runner-remove)
     - [`baryovm vm threats`](#baryovm-vm-threats)
 
 ---
@@ -55,6 +58,7 @@ Available Commands:
   deploy      Deploy a container image to a VM
   doctor      Check (and with --fix, auto-install) local prerequisites
   help        Help about any command
+  scan        Run an OWASP ZAP baseline (passive) scan against a URL
   stack       Manage docker compose stacks on your VMs
   up          Provision (if new) → install Docker → deploy, in one command
   version     Print the BaryoVM version
@@ -107,6 +111,30 @@ Usage:
 Flags:
       --fix    install the missing tools BaryoVM knows how to install
   -h, --help   help for doctor
+
+Global Flags:
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
+```
+
+## baryovm scan
+
+```
+Runs the OWASP ZAP baseline scan (passive: no attack payloads) against a
+deployed site and reports findings worst-first. With --fail-on, it exits
+non-zero when a finding is at or above that severity, so it can gate a
+release in a pipeline. Needs Docker on the machine that runs it.
+
+Scan only targets you are authorised to reach.
+
+Usage:
+  baryovm scan --url <target> [flags]
+
+Flags:
+      --fail-on string   exit non-zero when a finding is at or above this severity: high | medium | low | informational (default "high")
+  -h, --help             help for scan
+      --timeout int      scan timeout in seconds (default 600)
+      --url string       target URL to scan (required)
 
 Global Flags:
   -o, --output string      output format: human | json (default "human")
@@ -214,7 +242,7 @@ Usage:
   baryovm stack deploy <name> [flags]
 
 Examples:
-  baryovm stack deploy barako --force-recreate --service app,admin
+  baryovm stack deploy barako --force-recreate --service api,console
   baryovm stack deploy barako --pull
 
 Flags:
@@ -485,6 +513,7 @@ Available Commands:
   ping        SSH in and report host + Docker status
   provision   Provision a new cloud VM and register it in the fleet
   remove      Remove a VM from the fleet (does not destroy the machine)
+  runner      Install a GitHub Actions self-hosted runner on a VM
   threats     Show what a VM is being attacked with
 
 Flags:
@@ -500,17 +529,24 @@ Use "baryovm vm [command] --help" for more information about a command.
 ## baryovm vm add
 
 ```
-Register an existing VM by host + SSH key
+Register an existing VM and record whether it runs Linux or Windows. The OS
+is detected once, over SSH, when the VM is added; pass --os to skip the
+connection. If the host cannot be reached it is saved with no OS (read as
+linux) and a warning; a host key mismatch still fails. With --os windows the SSH
+shell is recorded as cmd, the OpenSSH default; pass --shell powershell if the
+host's default shell is powershell.exe.
 
 Usage:
   baryovm vm add <name> [flags]
 
 Flags:
-  -h, --help          help for add
-      --host string   public IP or hostname (required)
-      --key string    path to the private SSH key (required)
-      --port int      SSH port (default 22)
-      --user string   SSH user (default "ubuntu")
+  -h, --help           help for add
+      --host string    public IP or hostname (required)
+      --key string     path to the private SSH key (required)
+      --os string      host OS, linux or windows (default: detect over SSH)
+      --port int       SSH port (default 22)
+      --shell string   SSH shell of a Windows host, cmd or powershell (with --os windows; default cmd)
+      --user string    SSH user (default "ubuntu")
 
 Global Flags:
   -o, --output string      output format: human | json (default "human")
@@ -542,6 +578,15 @@ session; the CLI only shortens the path.
 
 There is no --sudo flag: put sudo in the remote command yourself (prefer
 sudo -n so -o json does not hang on a password prompt).
+
+On a Windows VM the words after -- are run as one PowerShell command, so
+cmdlets, parameters and pipes work as at a PowerShell prompt. Pass the command
+as one quoted argument so your own shell leaves its spaces, quotes and pipes
+alone:
+
+  baryovm vm exec win -- 'Get-ChildItem "C:\Program Files"'
+
+There is no sudo there: an administrator's SSH session is already elevated.
 
 A non-zero remote exit becomes a non-zero CLI exit. Under -o json the envelope
 keeps stdout, stderr and exitCode as separate fields.
@@ -664,6 +709,67 @@ Usage:
 
 Flags:
   -h, --help   help for remove
+
+Global Flags:
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
+```
+
+## baryovm vm runner
+
+```
+Install a GitHub Actions self-hosted runner for one private repo on a registered VM, over SSH.
+It is the one place BaryoVM leaves an agent behind on the VM: GitHub's own runner, outbound
+connections only, and only when you ask for it.
+
+A public or internal repo is refused, because a fork pull request could run its code on your VM.
+
+The registration token is fetched locally with gh just before it is used and sent on stdin. It is
+never stored, never on a command line and never in an error. The gh login needs admin rights on
+the repo.
+
+Rerunning is safe: a configured, running runner is left alone, a stopped one is started, and a
+missing service is installed. The memory and CPU limits cover the runner and what it runs
+directly. Containers a job starts through Docker run under dockerd and are not bounded by them.
+
+Usage:
+  baryovm vm runner <vm> [flags]
+  baryovm vm runner [command]
+
+Available Commands:
+  remove      Take a GitHub Actions runner off a VM and out of GitHub
+
+Flags:
+      --cpu-quota string    systemd CPUQuota for the runner service (default "200%")
+  -h, --help                help for runner
+      --labels string       extra labels, comma separated, added to self-hosted, Linux and the arch
+      --memory-max string   systemd MemoryMax for the runner service (default "4G")
+      --name string         runner name (default <vm>-<repo>)
+      --repo string         repo to serve, as owner/name (required)
+      --version string      runner version, such as 2.320.0 (default the latest release)
+
+Global Flags:
+  -o, --output string      output format: human | json (default "human")
+      --strict-host-keys   refuse an unknown host instead of learning its key (also BARYOVM_STRICT_HOST_KEYS=1)
+
+Use "baryovm vm runner [command] --help" for more information about a command.
+```
+
+## baryovm vm runner remove
+
+```
+Stop and uninstall the runner service, unregister it from GitHub with a remove token (fetched
+locally, sent on stdin), and delete the runner directory. If no remove token can be fetched, or
+GitHub rejects it, the local runner is still removed and the GitHub entry has to be deleted by
+hand. If that local removal fails too, the command fails and the directory stays for another try.
+
+Usage:
+  baryovm vm runner remove <vm> [flags]
+
+Flags:
+  -h, --help          help for remove
+      --name string   runner name (default <vm>-<repo>)
+      --repo string   repo the runner serves, as owner/name (required)
 
 Global Flags:
   -o, --output string      output format: human | json (default "human")

@@ -33,7 +33,11 @@ until it times out instead of failing.
 ## "host key for ... changed"
 
 The VM offered a different SSH host key from the one recorded on the first connection. The error
-prints both fingerprints. A rebuilt VM is the usual reason, and so is someone else answering on that
+prints both fingerprints. Before 0.5.0 this could also appear for a host that was never rebuilt, when
+the host offered several key types and BaryoVM compared an ECDSA key against a recorded ED25519 one
+(for example one recorded by `ssh`) ([#118](https://github.com/BaryoDev/BaryoVM/issues/118)). BaryoVM now
+asks for the key types it has on record first. If you still see it on 0.4.0 or older, upgrade before
+you forget the key. A rebuilt VM is the usual reason, and so is someone else answering on that
 address, and BaryoVM cannot tell them apart. If you rebuilt it, check the new fingerprint on the
 machine, then:
 
@@ -47,14 +51,51 @@ The next connection learns the new key. There is no flag that turns the check of
 
 Strict mode (`BARYOVM_STRICT_HOST_KEYS=1` or `--strict-host-keys`) refuses a host it has no key
 for, which is what a CI job wants. The error prints the offered fingerprint and the `ssh-keyscan`
-line that records it in `~/.baryovm/known_hosts`. Check the fingerprint against the machine, record
+line that records it in `~/.baryovm/known_hosts`. For a non-default port the line passes it with
+`-p`; before 0.5.0 the hint used `host:22`, which `ssh-keyscan` cannot resolve, and the strict-mode
+line dropped the port. Check the fingerprint against the machine, record
 it, and run again. Better, commit the expected `known_hosts` or keep it in a secret, so the pin is
 reviewed rather than fetched on every run.
 
-## `stack release` fails at rsync
+## "offered a host certificate", "marked @revoked", or "fix or remove the bad line"
 
-Check `baryovm doctor`. `rsync` and `ssh` must be on your **local** PATH; the built-in Go SSH client
-does not cover that transfer. On Windows, run under WSL.
+New in 0.5.0, and each refuses something 0.4.0 accepted. BaryoVM checks plain host keys only.
+
+- `offered a host certificate`: the host presented an SSH certificate instead of a plain key. It is
+  refused, not trusted. Make the host offer its plain host key.
+- `is marked @revoked`: the key is revoked in a known_hosts file, `~/.baryovm/known_hosts` or your own
+  `~/.ssh/known_hosts`. Do not connect to it. If the host really changed keys, remove the line.
+- `check the host key for ... fix or remove the bad line before connecting`: a known_hosts line
+  BaryoVM cannot parse. The error names the file. Fix or delete that line. It stops the connection
+  because the unreadable line might have held the key that should have refused this host.
+
+## "refuses a Windows VM", or a command fails on a Windows host
+
+Only `vm exec` works on a Windows VM, and every other command refuses it before connecting. Run
+what you need through `vm exec`, as PowerShell. Check what BaryoVM recorded in `fleet.json`: `os` and,
+for Windows, `shell`. If you changed the host's default OpenSSH shell, run `vm add` again. If an `os`
+value is neither `linux` nor `windows`, the error gives the command that fixes it.
+
+## `vm add` says the host could not be reached
+
+`vm add` saves a host it cannot reach with no OS and warns. It reads as Linux. Run `vm add` again once
+the host is up, or pass `--os windows` (and `--shell powershell` if its default shell is
+powershell.exe). A host key mismatch is different: `vm add` fails and saves nothing.
+
+## `vm runner` refuses
+
+A repo that is not private is refused before BaryoVM connects. The runner needs `gh` logged in with
+admin rights on the repo, and Docker on the VM (`vm bootstrap`). If `vm runner remove` cannot get a
+removal token, it still removes the runner on the VM and tells you to delete the entry under the
+repo's Settings, Actions, Runners page by hand.
+
+## `stack release` fails at the sync
+
+Check `baryovm doctor`. Since 0.5.0 a missing `rsync` is not a failure: the `release transport` line
+says `rsync` or `tar over ssh`. `ssh` must still be on your **local** PATH. If the transport is tar,
+the host must be Linux, and an `exclude` pattern with character classes, a backslash, `***` or a
+filter prefix is refused before anything touches the host. Simplify the pattern or install rsync.
+On Windows, run under WSL.
 
 If the VM is on a non-standard SSH port, that was a real bug fixed in 0.3.0. Upgrade.
 
@@ -94,6 +135,11 @@ Before 0.4.0, re-adding a stack replaced the whole record, so any flag not passe
 including the update policy. Since 0.4.0 re-adding changes only the fields its flags name
 ([#63](https://github.com/BaryoDev/BaryoVM/issues/63)). Upgrade, then set the policy again with
 `stack set-update`.
+
+## `scan` fails before it reports
+
+`scan` runs ZAP in Docker on the machine you run it from, so Docker must be installed and running
+there. It exits non-zero at or above `--fail-on`, which defaults to `high`. See [Scanning](Scanning).
 
 ## Parsing the JSON fails with "Extra data"
 

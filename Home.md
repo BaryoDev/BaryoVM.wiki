@@ -18,6 +18,7 @@ brew install arnelirobles/tap/baryovm
 | looking for a specific flag | [Command reference](Command-reference) |
 | writing something that calls BaryoVM | [The JSON contract](JSON-contract) |
 | wondering what a "stack" is | [Concepts](Concepts) |
+| checking a deployed site, or gating a pipeline on it | [Scanning](Scanning) |
 | stuck | [Troubleshooting](Troubleshooting) |
 
 ## The mental model in one minute

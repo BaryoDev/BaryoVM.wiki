@@ -9,13 +9,13 @@ public key on it, and come back.
 ## 0. Install and check
 
 ```sh
-brew install arnelirobles/tap/baryovm     # macOS; see Installation for Linux
+brew install arnelirobles/tap/baryovm     # macOS; see Installation for Linux and newer releases
 baryovm version
 baryovm doctor
 ```
 
-`doctor` tells you what is missing before it costs you a failed release. `stack release` needs
-`rsync` and `ssh` on **your** machine.
+`doctor` tells you what is missing before it costs you a failed release. `stack release` needs `ssh`
+on **your** machine, and uses `rsync` if it is there or a tar stream over SSH if it is not.
 
 ## 1. Register the VM
 
@@ -27,6 +27,9 @@ baryovm vm ping demo
 `ping` proves the key works and reports whether Docker is there. The first connection also records
 the VM's SSH host key and prints its fingerprint when the command finishes. Every later connection
 must offer the same key, or the command stops. See [Troubleshooting](Troubleshooting) if it does.
+
+`vm add` also connects once to find out whether the host runs Linux or Windows. This guide assumes
+Linux. For a Windows host see [Concepts](Concepts).
 
 ```sh
 baryovm vm bootstrap demo     # installs Docker if it is missing

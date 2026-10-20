@@ -24,6 +24,52 @@ answering on that address look the same from here. `vm forget-key <name>` drops 
 after a rebuild. In CI, set `BARYOVM_STRICT_HOST_KEYS=1` (or pass `--strict-host-keys`) so an
 unknown host is refused instead of learned, and pin the key before the job runs.
 
+BaryoVM records and checks plain host keys only. A host that offers a certificate, a key marked
+`@revoked` in a known_hosts file, or a known_hosts line BaryoVM cannot parse is refused. Before 0.5.0
+these fell through to trust on first use. A bad line stops the connection and the error names the
+file to fix.
+
+### Windows hosts
+
+`vm add` connects once and records whether the host is Linux or Windows in `fleet.json` as `os`, plus
+`shell` (`cmd` or `powershell`) for Windows. `--os linux|windows` skips the connection, and `--shell`
+goes with `--os windows` (the default is `cmd`; use `powershell` if the host's default shell is
+powershell.exe). A host that cannot be reached is saved with no OS and a warning, and reads as Linux.
+A key mismatch is not "unreachable": `vm add` fails and saves nothing.
+
+On a Windows VM (OpenSSH Server, administrator account) only `vm exec` works. The words after `--`
+run as one PowerShell command, so pass them as one quoted argument:
+
+```sh
+baryovm vm exec win -- 'Get-ChildItem "C:\Program Files" | Select-Object -First 3'
+```
+
+Every other command refuses a Windows VM before connecting, with a message naming the command and
+the VM. Re-run `vm add` if you change the host's default shell. Entries from before 0.5.0 have no
+`os` and read as Linux. An `os` that is neither `linux` nor `windows` is refused.
+
+### GitHub Actions runner
+
+`vm runner <vm> --repo owner/name` installs a self-hosted runner for one repo on a VM, as a systemd
+service under a `github-runner` user. It is the one place BaryoVM leaves an agent on the VM, and only
+when you ask.
+
+```sh
+baryovm vm runner oracle --repo acme/app
+baryovm vm runner remove oracle --repo acme/app
+```
+
+- Private repos only. A public or internal repo is refused before BaryoVM connects, because a fork
+  pull request could run its code on your VM.
+- It needs `gh` logged in locally with admin rights on the repo. The registration token comes from
+  `gh`, goes over stdin and is never stored.
+- The service gets `MemoryMax` and `CPUQuota` caps, `4G` and `200%` by default (`--memory-max`,
+  `--cpu-quota`). They cover the runner and what it runs directly. Containers a job starts through
+  Docker run under `dockerd` and are not bounded by them.
+- The `github-runner` user is in the `docker` group, which is root-equivalent on that VM.
+- The runner download is checked against GitHub's published digest. Rerunning is safe.
+- `vm runner remove` uninstalls the service, unregisters the runner and deletes its directory.
+
 ## Stack
 
 A Docker Compose project in a directory on a VM. Registering a stack says where that directory is,
@@ -82,6 +128,9 @@ build, what to run before and after, and how to verify.
 `stack release` then, in order: backs up the database, syncs `localRoot` to `remoteRoot`, runs
 `preDeploy`, builds the images **on the VM**, brings the stack up, runs `postDeploy`, and verifies.
 
+The sync uses rsync when it is installed locally, and a tar stream over SSH when it is not (Linux
+hosts only). `doctor` has a `release transport` line saying which one a release will use.
+
 Building on the VM is deliberate: no registry to run, no images pushed across your uplink, and the
 build sees the same architecture it will run on.
 
@@ -106,3 +155,31 @@ baryovm stack set-update app --no-database
 ```
 
 A `--dry-run` is exempt from the backup refusals, since it recreates nothing.
+
+## Activity log
+
+Every command except `vm list`, `stack list`, help, version and completion appends one JSON line to
+`~/.baryovm/activity.jsonl` (under `BARYOVM_HOME` if set). The file is `0600` and only appended to.
+BaryoVM never rotates it.
+
+```json
+{"ts":"2026-10-20T08:15:02Z","version":"0.5.0","action":"stack release","vm":"oracle","stack":"site","ok":true,"duration_ms":18423,"host":"arnel-mbp"}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `ts` | UTC time |
+| `version` | the BaryoVM version that ran |
+| `action` | the command, for example `stack release` |
+| `vm`, `stack` | the registered VM or stack the command named. Left out when empty |
+| `ok` | whether the command succeeded |
+| `duration_ms` | wall time |
+| `error` | on failure only, a fixed string: `remote command failed (exit N)` or `failed` |
+| `host` | the name of your machine |
+
+Flag values, env files, tokens and arguments are never recorded, and neither is the text of an
+error. `vm exec` records that it ran and on which VM, not the command. A command that fails argument
+parsing is not logged.
+
+Set `BARYOVM_ACTIVITY=off` to turn it off. If the log cannot be written, BaryoVM prints one warning
+and the command keeps its own exit code.

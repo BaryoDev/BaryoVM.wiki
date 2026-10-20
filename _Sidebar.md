@@ -4,6 +4,7 @@
 - [Installation](Installation)
 - [Quickstart](Quickstart)
 - [Concepts](Concepts)
+- [Scanning](Scanning)
 - [Command reference](Command-reference)
 - [The JSON contract](JSON-contract)
 - [Troubleshooting](Troubleshooting)
